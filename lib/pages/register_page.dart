@@ -45,7 +45,7 @@ class _RegisterPageState extends State<RegisterPage> {
     );
 
     if (success && mounted) {
-      Get.offAllNamed(AppRoutes.dashboard);
+      Get.offAllNamed(AppRoutes.selectTeam);
     }
   }
 

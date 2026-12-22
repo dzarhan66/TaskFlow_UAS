@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-import '../utils/app_colors.dart';
 import '../routes/app_routes.dart';
+import '../utils/app_colors.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -20,13 +20,17 @@ class _SplashPageState extends State<SplashPage> {
   }
 
   Future<void> checkSession() async {
-    final user = await FirebaseAuth.instance.authStateChanges().first;
+    final user =
+        await FirebaseAuth.instance.authStateChanges().first;
+
     await Future.delayed(const Duration(seconds: 2));
 
     if (!mounted) return;
 
     Get.offAllNamed(
-      user == null ? AppRoutes.login : AppRoutes.dashboard,
+      user == null
+          ? AppRoutes.login
+          : AppRoutes.selectTeam,
     );
   }
 
@@ -34,26 +38,38 @@ class _SplashPageState extends State<SplashPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: const Center(
+      body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            CircleAvatar(
-              radius: 45,
+            const CircleAvatar(
+              radius: 50,
               backgroundColor: AppColors.primary,
-              child: Icon(Icons.assignment_turned_in,
-                  color: Colors.white, size: 48),
+              child: Icon(
+                Icons.assignment_rounded,
+                size: 55,
+                color: Colors.white,
+              ),
             ),
-            SizedBox(height: 20),
-            Text('TaskFlow',
-                style: TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primary,
-                )),
-            Text('Manajemen Tugas Kelompok'),
-            SizedBox(height: 35),
-            CircularProgressIndicator(
+            const SizedBox(height: 20),
+            const Text(
+              'TaskFlow',
+              style: TextStyle(
+                fontSize: 32,
+                fontWeight: FontWeight.bold,
+                color: AppColors.text,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Manajemen Tugas Kelompok',
+              style: TextStyle(
+                fontSize: 16,
+                color: AppColors.grey,
+              ),
+            ),
+            const SizedBox(height: 35),
+            const CircularProgressIndicator(
               color: AppColors.primary,
             ),
           ],

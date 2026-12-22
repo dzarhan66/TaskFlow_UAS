@@ -39,7 +39,7 @@ class _LoginPageState extends State<LoginPage> {
     );
 
     if (success && mounted) {
-      Get.offAllNamed(AppRoutes.dashboard);
+      Get.offAllNamed(AppRoutes.selectTeam);
     }
   }
 

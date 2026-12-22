@@ -5,7 +5,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import 'firebase_options.dart';
 import 'utils/app_theme.dart';
+
 import 'bindings/auth_binding.dart';
+import 'bindings/team_binding.dart';
+
+import 'controllers/media_controller.dart';
+import 'controllers/profile_controller.dart';
+
 import 'routes/app_pages.dart';
 import 'routes/app_routes.dart';
 
@@ -16,7 +22,6 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  // Tunggu Firebase memulihkan sesi pengguna
   await FirebaseAuth.instance.authStateChanges().first;
 
   runApp(const TaskFlow());
@@ -31,7 +36,22 @@ class TaskFlow extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'TaskFlow',
       theme: AppTheme.lightTheme,
-      initialBinding: AuthBinding(),
+
+      initialBinding: BindingsBuilder(() {
+        AuthBinding().dependencies();
+        TeamBinding().dependencies();
+
+        Get.put(
+          MediaController(),
+          permanent: true,
+        );
+
+        Get.put(
+          ProfileController(),
+          permanent: true,
+        );
+      }),
+
       initialRoute: AppRoutes.splash,
       getPages: AppPages.pages,
     );
