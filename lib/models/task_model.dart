@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class TaskModel {
@@ -31,8 +30,7 @@ class TaskModel {
 
   bool get isCompleted => status == 'completed';
 
-  bool get isOverdue =>
-      !isCompleted && deadline.isBefore(DateTime.now());
+  bool get isOverdue => !isCompleted && deadline.isBefore(DateTime.now());
 
   factory TaskModel.fromMap(Map<String, dynamic> map) {
     return TaskModel(

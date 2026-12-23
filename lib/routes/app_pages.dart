@@ -1,4 +1,3 @@
-
 import 'package:get/get.dart';
 
 import '../pages/splash_page.dart';
@@ -10,16 +9,17 @@ import '../pages/select_team_page.dart';
 import '../pages/create_team_page.dart';
 import '../pages/join_team_page.dart';
 import '../pages/team_page.dart';
+import '../pages/task_page.dart';
+import '../pages/add_task_page.dart';
+import '../pages/detail_task_page.dart';
+import '../bindings/task_binding.dart';
 
 import '../middlewares/auth_middleware.dart';
 import 'app_routes.dart';
 
 class AppPages {
   static final pages = [
-    GetPage(
-      name: AppRoutes.splash,
-      page: () => const SplashPage(),
-    ),
+    GetPage(name: AppRoutes.splash, page: () => const SplashPage()),
 
     GetPage(
       name: AppRoutes.login,
@@ -73,6 +73,27 @@ class AppPages {
       page: () => const TeamPage(),
       middlewares: [AuthMiddleware()],
       transition: Transition.rightToLeft,
+    ),
+
+    GetPage(
+      name: AppRoutes.tasks,
+      page: () => const TaskPage(),
+      middlewares: [AuthMiddleware()],
+      binding: TaskBinding(),
+    ),
+
+    GetPage(
+      name: AppRoutes.addTask,
+      page: () => const AddTaskPage(),
+      middlewares: [AuthMiddleware()],
+      binding: TaskBinding(),
+    ),
+
+    GetPage(
+      name: AppRoutes.detailTask,
+      page: () => const DetailTaskPage(),
+      middlewares: [AuthMiddleware()],
+      binding: TaskBinding(),
     ),
   ];
 }
