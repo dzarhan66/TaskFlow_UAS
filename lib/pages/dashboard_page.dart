@@ -232,11 +232,14 @@ class DashboardPage extends StatelessWidget {
 
             if (hasTeam) ...[
               if (isAdmin)
-                menuItem(
-                  'Tambah Tugas',
-                  Icons.add_task,
-                  () => comingSoon('Tambah Tugas'),
-                ),
+              menuItem(
+                'Tambah Tugas',
+                Icons.add_task,
+                () {
+                  Get.back();
+                  Get.toNamed(AppRoutes.addTask);
+                },
+              ),
 
               menuItem(
                 'Daftar Tugas',
