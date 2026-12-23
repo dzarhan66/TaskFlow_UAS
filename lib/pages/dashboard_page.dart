@@ -68,8 +68,9 @@ class DashboardPage extends StatelessWidget {
         ),
 
         // Menu tiga garis
-        drawer: buildDrawer(auth, team),
-
+        drawer: Builder(
+  builder: (context) => buildDrawer(context, auth, team),
+),
         body: !hasTeam
             ? Center(
                 child: ElevatedButton(
@@ -175,6 +176,7 @@ class DashboardPage extends StatelessWidget {
 
   // Navigation Drawer
   Widget buildDrawer(
+    BuildContext context,
     AuthController auth,
     TeamController team,
   ) {
@@ -225,44 +227,53 @@ class DashboardPage extends StatelessWidget {
             const SizedBox(height: 10),
 
             menuItem(
-              'Dashboard',
-              Icons.dashboard_outlined,
-              () => Get.back(),
-            ),
+  'Dashboard',
+  Icons.dashboard_outlined,
+  () => Scaffold.of(context).closeDrawer(),
+),
 
-            if (hasTeam) ...[
-              if (isAdmin)
-              menuItem(
-                'Tambah Tugas',
-                Icons.add_task,
-                () {
-                  Get.back();
-                  Get.toNamed(AppRoutes.addTask);
-                },
-              ),
+if (hasTeam) ...[
+  if (isAdmin)
+    menuItem(
+      'Tambah Tugas',
+      Icons.add_task,
+      () {
+        Scaffold.of(context).closeDrawer();
+        Get.toNamed(AppRoutes.addTask);
+      },
+    ),
 
-              menuItem(
-                'Daftar Tugas',
-                Icons.assignment_outlined,
-                () => comingSoon('Daftar Tugas'),
-              ),
+  menuItem(
+    'Daftar Tugas',
+    Icons.assignment_outlined,
+    () {
+      Scaffold.of(context).closeDrawer();
+      Get.toNamed(AppRoutes.tasks);
+    },
+  ),
 
-              if (!isAdmin)
-                menuItem(
-                  'Tugas Saya',
-                  Icons.task_alt,
-                  () => comingSoon('Tugas Saya'),
-                ),
+  if (!isAdmin)
+    menuItem(
+      'Tugas Saya',
+      Icons.task_alt,
+      () {
+        Scaffold.of(context).closeDrawer();
+        Get.toNamed(
+          AppRoutes.tasks,
+          arguments: 'mine',
+        );
+      },
+    ),
 
-              menuItem(
-              isAdmin ? 'Kelola Anggota' : 'Anggota Kelompok',
-              Icons.groups_outlined,
-              () {
-                Get.back();
-                Get.toNamed(AppRoutes.team);
-              },
-            ),
-            ],
+  menuItem(
+    isAdmin ? 'Kelola Anggota' : 'Anggota Kelompok',
+    Icons.groups_outlined,
+    () {
+      Scaffold.of(context).closeDrawer();
+      Get.toNamed(AppRoutes.team);
+    },
+  ),
+],
 
             const Divider(),
 

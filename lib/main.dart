@@ -11,6 +11,7 @@ import 'bindings/team_binding.dart';
 
 import 'controllers/media_controller.dart';
 import 'controllers/profile_controller.dart';
+import 'controllers/task_controller.dart';
 
 import 'routes/app_pages.dart';
 import 'routes/app_routes.dart';
@@ -41,15 +42,9 @@ class TaskFlow extends StatelessWidget {
         AuthBinding().dependencies();
         TeamBinding().dependencies();
 
-        Get.put(
-          MediaController(),
-          permanent: true,
-        );
-
-        Get.put(
-          ProfileController(),
-          permanent: true,
-        );
+        Get.put(MediaController(), permanent: true);
+        Get.put(ProfileController(), permanent: true);
+        Get.put(TaskController(), permanent: true);
       }),
 
       initialRoute: AppRoutes.splash,
