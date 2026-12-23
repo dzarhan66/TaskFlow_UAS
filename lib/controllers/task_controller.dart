@@ -1,5 +1,5 @@
-import 'dart:async';
 
+import 'dart:async';
 import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -12,35 +12,48 @@ class TaskController extends GetxController {
   final TeamController _team = Get.find<TeamController>();
 
   final isLoading = false.obs;
+  final isLoadingTasks = false.obs;
+  final loadError = ''.obs;
   final tasks = <TaskModel>[].obs;
 
   StreamSubscription<List<TaskModel>>? _subscription;
+  late Worker _teamWorker;
 
-  String get currentUid => FirebaseAuth.instance.currentUser?.uid ?? '';
+  String get currentUid =>
+      FirebaseAuth.instance.currentUser?.uid ?? '';
 
   bool get isAdmin => _team.isAdmin;
 
-  // Memuat tugas kelompok secara realtime
   void loadTasks() {
-    final id = _team.teamId.value;
-
-    if (id.isEmpty) return;
-
     _subscription?.cancel();
 
-    _subscription = _service
-        .watchTasks(id)
-        .listen(
-          (data) {
-            tasks.assignAll(data);
-          },
-          onError: (error) {
-            Get.snackbar('Gagal', 'Tidak dapat memuat tugas: $error');
-          },
-        );
+    tasks.clear();
+    loadError.value = '';
+    isLoadingTasks.value = false;
+
+    final id = _team.teamId.value;
+
+    if (id.isEmpty || currentUid.isEmpty) return;
+
+    isLoadingTasks.value = true;
+
+    _subscription = _service.watchTasks(id).listen(
+      (data) {
+        if (_team.teamId.value != id) return;
+
+        tasks.assignAll(data);
+        isLoadingTasks.value = false;
+      },
+      onError: (error) {
+        if (_team.teamId.value != id) return;
+
+        tasks.clear();
+        isLoadingTasks.value = false;
+        loadError.value = 'Gagal memuat tugas: $error';
+      },
+    );
   }
 
-  // Membuat tugas khusus Admin
   Future<bool> createTask({
     required String title,
     required String description,
@@ -49,8 +62,8 @@ class TaskController extends GetxController {
     required DateTime deadline,
     required String priority,
   }) async {
-    if (!isAdmin) {
-      Get.snackbar('Akses Ditolak', 'Hanya Admin yang dapat membuat tugas');
+    if (!isAdmin || _team.teamId.value.isEmpty) {
+      Get.snackbar('Akses Ditolak', 'Hanya Admin dapat membuat tugas');
       return false;
     }
 
@@ -70,7 +83,6 @@ class TaskController extends GetxController {
       );
 
       Get.snackbar('Berhasil', 'Tugas berhasil ditambahkan');
-
       return true;
     } catch (e) {
       Get.snackbar('Gagal', e.toString());
@@ -80,36 +92,51 @@ class TaskController extends GetxController {
     }
   }
 
-  // Mengubah status tugas
   Future<void> changeStatus(TaskModel task, String status) async {
     if (!isAdmin && task.assignedTo != currentUid) {
-      Get.snackbar(
-        'Akses Ditolak',
-        'Kamu hanya dapat mengubah status tugas sendiri',
-      );
+      Get.snackbar('Akses Ditolak', 'Bukan tugas milikmu');
       return;
     }
 
-    try {
-      await _service.updateStatus(_team.teamId.value, task.taskId, status);
-
-      Get.snackbar('Berhasil', 'Status tugas diperbarui');
-    } catch (e) {
-      Get.snackbar('Gagal', e.toString());
-    }
-  }
-
-  // Mengedit tugas khusus Admin
-  Future<bool> editTask(TaskModel task, Map<String, dynamic> data) async {
-    if (!isAdmin) return false;
+    if (isLoading.value ||
+        _team.teamId.value.isEmpty ||
+        !tasks.any((t) => t.taskId == task.taskId)) return;
 
     try {
       isLoading.value = true;
 
-      await _service.updateTask(_team.teamId.value, task.taskId, data);
+      await _service.updateStatus(
+        _team.teamId.value,
+        task.taskId,
+        status,
+      );
+
+      Get.snackbar('Berhasil', 'Status tugas diperbarui');
+    } catch (e) {
+      Get.snackbar('Gagal', e.toString());
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<bool> editTask(
+    TaskModel task,
+    Map<String, dynamic> data,
+  ) async {
+    if (!isAdmin ||
+        isLoading.value ||
+        !tasks.any((t) => t.taskId == task.taskId)) return false;
+
+    try {
+      isLoading.value = true;
+
+      await _service.updateTask(
+        _team.teamId.value,
+        task.taskId,
+        data,
+      );
 
       Get.snackbar('Berhasil', 'Tugas berhasil diperbarui');
-
       return true;
     } catch (e) {
       Get.snackbar('Gagal', e.toString());
@@ -119,42 +146,50 @@ class TaskController extends GetxController {
     }
   }
 
-  // Menghapus tugas khusus Admin
   Future<bool> deleteTask(TaskModel task) async {
-    if (!isAdmin) return false;
+    if (!isAdmin ||
+        isLoading.value ||
+        !tasks.any((t) => t.taskId == task.taskId)) return false;
 
     try {
-      await _service.deleteTask(_team.teamId.value, task.taskId);
+      isLoading.value = true;
+
+      await _service.deleteTask(
+        _team.teamId.value,
+        task.taskId,
+      );
 
       Get.snackbar('Berhasil', 'Tugas berhasil dihapus');
-
       return true;
     } catch (e) {
       Get.snackbar('Gagal', e.toString());
       return false;
+    } finally {
+      isLoading.value = false;
     }
   }
 
-  // Ringkasan tugas
   int get totalTasks => tasks.length;
 
   int get completedTasks =>
-      tasks.where((task) => task.status == 'completed').length;
+      tasks.where((t) => t.status == 'completed').length;
 
   int get inProgressTasks =>
-      tasks.where((task) => task.status == 'in_progress').length;
+      tasks.where((t) => t.status == 'in_progress').length;
 
   int get pendingTasks =>
-      tasks.where((task) => task.status == 'pending').length;
+      tasks.where((t) => t.status == 'pending').length;
 
   @override
   void onInit() {
     super.onInit();
+    _teamWorker = ever(_team.teamId, (_) => loadTasks());
     loadTasks();
   }
 
   @override
   void onClose() {
+    _teamWorker.dispose();
     _subscription?.cancel();
     super.onClose();
   }
