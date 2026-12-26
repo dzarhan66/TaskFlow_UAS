@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -34,7 +33,8 @@ class _TeamPageState extends State<TeamPage> {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      final hasTeam = activeTeamId.isNotEmpty &&
+      final hasTeam =
+          activeTeamId.isNotEmpty &&
           team.teamId.value == activeTeamId &&
           (team.isAdmin || team.isUser);
 
@@ -42,9 +42,7 @@ class _TeamPageState extends State<TeamPage> {
 
       return Scaffold(
         appBar: AppBar(
-          title: Text(
-            isAdmin ? 'Kelola Anggota' : 'Anggota Kelompok',
-          ),
+          title: Text(isAdmin ? 'Kelola Anggota' : 'Anggota Kelompok'),
           actions: [
             if (isAdmin)
               IconButton(
@@ -55,15 +53,11 @@ class _TeamPageState extends State<TeamPage> {
           ],
         ),
         body: !hasTeam
-            ? const Center(
-                child: Text('Kelompok tidak tersedia'),
-              )
+            ? const Center(child: Text('Kelompok tidak tersedia'))
             : SafeArea(
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: 650,
-                    ),
+                    constraints: const BoxConstraints(maxWidth: 650),
                     child: StreamBuilder<List<MemberModel>>(
                       stream: membersStream,
                       builder: (context, snapshot) {
@@ -101,22 +95,15 @@ class _TeamPageState extends State<TeamPage> {
                             const SizedBox(height: 6),
                             Text(
                               'Total ${members.length} anggota',
-                              style: const TextStyle(
-                                color: AppColors.grey,
-                              ),
+                              style: const TextStyle(color: AppColors.grey),
                             ),
                             const SizedBox(height: 20),
 
                             if (members.isEmpty)
-                              const Center(
-                                child: Text('Belum ada anggota'),
-                              ),
+                              const Center(child: Text('Belum ada anggota')),
 
                             ...members.map(
-                              (member) => memberCard(
-                                member,
-                                isAdmin,
-                              ),
+                              (member) => memberCard(member, isAdmin),
                             ),
                           ],
                         );
@@ -140,9 +127,7 @@ class _TeamPageState extends State<TeamPage> {
           radius: 25,
           backgroundColor: AppColors.secondary,
           child: Icon(
-            member.isAdmin
-                ? Icons.admin_panel_settings
-                : Icons.person,
+            member.isAdmin ? Icons.admin_panel_settings : Icons.person,
             color: Colors.white,
           ),
         ),
@@ -154,50 +139,39 @@ class _TeamPageState extends State<TeamPage> {
           ),
         ),
         subtitle: Text(
-          member.isAdmin
-              ? 'Admin - Ketua Kelompok'
-              : 'User - Anggota Kelompok',
-          style: const TextStyle(
-            color: AppColors.grey,
-          ),
+          member.isAdmin ? 'Admin - Ketua Kelompok' : 'User - Anggota Kelompok',
+          style: const TextStyle(color: AppColors.grey),
         ),
         trailing: member.isAdmin
-            ? const Icon(
-                Icons.verified_user,
-                color: AppColors.primary,
-              )
+            ? const Icon(Icons.verified_user, color: AppColors.primary)
             : isAdmin
-                ? Obx(
-                    () => IconButton(
-                      tooltip: 'Keluarkan Anggota',
-                      icon: const Icon(
-                        Icons.person_remove_outlined,
-                        color: AppColors.danger,
-                      ),
-                      onPressed: team.isLoading.value
-                          ? null
-                          : () => confirmRemove(member),
-                    ),
-                  )
-                : null,
+            ? Obx(
+                () => IconButton(
+                  tooltip: 'Keluarkan Anggota',
+                  icon: const Icon(
+                    Icons.person_remove_outlined,
+                    color: AppColors.danger,
+                  ),
+                  onPressed: team.isLoading.value
+                      ? null
+                      : () => confirmRemove(member),
+                ),
+              )
+            : null,
       ),
     );
   }
 
   // Dialog kode undangan
   void showInvite() {
-    if (!team.isAdmin ||
-        team.teamId.value != activeTeamId) {
+    if (!team.isAdmin || team.teamId.value != activeTeamId) {
       return;
     }
 
     final code = team.joinCode.value;
 
     if (code.isEmpty) {
-      Get.snackbar(
-        'Informasi',
-        'Kode undangan tidak tersedia',
-      );
+      Get.snackbar('Informasi', 'Kode undangan tidak tersedia');
       return;
     }
 
@@ -222,16 +196,11 @@ class _TeamPageState extends State<TeamPage> {
             icon: const Icon(Icons.copy),
             label: const Text('Salin Kode'),
             onPressed: () async {
-              await Clipboard.setData(
-                ClipboardData(text: code),
-              );
+              await Clipboard.setData(ClipboardData(text: code));
 
               Get.back();
 
-              Get.snackbar(
-                'Berhasil',
-                'Kode undangan disalin',
-              );
+              Get.snackbar('Berhasil', 'Kode undangan disalin');
             },
           ),
         ],
@@ -243,9 +212,7 @@ class _TeamPageState extends State<TeamPage> {
 
   // Konfirmasi mengeluarkan anggota
   void confirmRemove(MemberModel member) {
-    if (!team.isAdmin ||
-        team.teamId.value != activeTeamId ||
-        member.isAdmin) {
+    if (!team.isAdmin || team.teamId.value != activeTeamId || member.isAdmin) {
       return;
     }
 

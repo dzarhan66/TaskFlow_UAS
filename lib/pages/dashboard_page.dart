@@ -7,6 +7,7 @@ import '../controllers/team_controller.dart';
 import '../routes/app_routes.dart';
 import '../utils/app_colors.dart';
 import '../widgets/profile_avatar.dart';
+import '../controllers/task_controller.dart';
 
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
@@ -15,14 +16,14 @@ class DashboardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = Get.find<AuthController>();
     final team = Get.find<TeamController>();
+    final task = Get.find<TaskController>();
 
     return Obx(() {
-      final name =
-          auth.firebaseUser.value?.displayName ?? 'Pengguna';
+      final name = auth.firebaseUser.value?.displayName ?? 'Pengguna';
 
       final isAdmin = team.isAdmin;
-      final hasTeam = team.teamId.value.isNotEmpty &&
-          (team.isAdmin || team.isUser);
+      final hasTeam =
+          team.teamId.value.isNotEmpty && (team.isAdmin || team.isUser);
 
       return Scaffold(
         appBar: AppBar(
@@ -68,9 +69,7 @@ class DashboardPage extends StatelessWidget {
         ),
 
         // Menu tiga garis
-        drawer: Builder(
-  builder: (context) => buildDrawer(context, auth, team),
-),
+        drawer: Builder(builder: (context) => buildDrawer(context, auth, team)),
         body: !hasTeam
             ? Center(
                 child: ElevatedButton(
@@ -83,9 +82,7 @@ class DashboardPage extends StatelessWidget {
             : SafeArea(
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: 1000,
-                    ),
+                    constraints: const BoxConstraints(maxWidth: 1000),
                     child: ListView(
                       padding: const EdgeInsets.all(20),
                       children: [
@@ -137,8 +134,7 @@ class DashboardPage extends StatelessWidget {
                         GridView.count(
                           crossAxisCount: 2,
                           shrinkWrap: true,
-                          physics:
-                              const NeverScrollableScrollPhysics(),
+                          physics: const NeverScrollableScrollPhysics(),
                           crossAxisSpacing: 12,
                           mainAxisSpacing: 12,
                           mainAxisExtent: 150,
@@ -147,21 +143,25 @@ class DashboardPage extends StatelessWidget {
                               'Total Tugas',
                               Icons.assignment,
                               AppColors.primary,
+                              task.totalTasks,
                             ),
                             summaryCard(
                               'Selesai',
                               Icons.check_circle,
                               AppColors.success,
+                              task.completedTasks,
                             ),
                             summaryCard(
                               'Dalam Proses',
                               Icons.schedule,
                               AppColors.warning,
+                              task.inProgressTasks,
                             ),
                             summaryCard(
                               'Belum Selesai',
                               Icons.pending_actions,
                               AppColors.danger,
+                              task.pendingTasks,
                             ),
                           ],
                         ),
@@ -181,8 +181,8 @@ class DashboardPage extends StatelessWidget {
     TeamController team,
   ) {
     final isAdmin = team.isAdmin;
-    final hasTeam = team.teamId.value.isNotEmpty &&
-        (team.isAdmin || team.isUser);
+    final hasTeam =
+        team.teamId.value.isNotEmpty && (team.isAdmin || team.isUser);
 
     return Drawer(
       backgroundColor: Colors.white,
@@ -201,8 +201,7 @@ class DashboardPage extends StatelessWidget {
                   const SizedBox(height: 12),
 
                   Text(
-                    auth.firebaseUser.value?.displayName ??
-                        'Pengguna',
+                    auth.firebaseUser.value?.displayName ?? 'Pengguna',
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 22,
@@ -214,11 +213,9 @@ class DashboardPage extends StatelessWidget {
                     !hasTeam
                         ? 'Belum memilih kelompok'
                         : isAdmin
-                            ? 'Admin - Ketua Kelompok'
-                            : 'User - Anggota Kelompok',
-                    style: const TextStyle(
-                      color: Colors.white,
-                    ),
+                        ? 'Admin - Ketua Kelompok'
+                        : 'User - Anggota Kelompok',
+                    style: const TextStyle(color: Colors.white),
                   ),
                 ],
               ),
@@ -227,89 +224,60 @@ class DashboardPage extends StatelessWidget {
             const SizedBox(height: 10),
 
             menuItem(
-  'Dashboard',
-  Icons.dashboard_outlined,
-  () => Scaffold.of(context).closeDrawer(),
-),
+              'Dashboard',
+              Icons.dashboard_outlined,
+              () => Scaffold.of(context).closeDrawer(),
+            ),
 
-if (hasTeam) ...[
-  if (isAdmin)
-    menuItem(
-      'Tambah Tugas',
-      Icons.add_task,
-      () {
-        Scaffold.of(context).closeDrawer();
-        Get.toNamed(AppRoutes.addTask);
-      },
-    ),
+            if (hasTeam) ...[
+              if (isAdmin)
+                menuItem('Tambah Tugas', Icons.add_task, () {
+                  Scaffold.of(context).closeDrawer();
+                  Get.toNamed(AppRoutes.addTask);
+                }),
 
-  menuItem(
-    'Daftar Tugas',
-    Icons.assignment_outlined,
-    () {
-      Scaffold.of(context).closeDrawer();
-      Get.toNamed(AppRoutes.tasks);
-    },
-  ),
+              menuItem('Daftar Tugas', Icons.assignment_outlined, () {
+                Scaffold.of(context).closeDrawer();
+                Get.toNamed(AppRoutes.tasks);
+              }),
 
-  if (!isAdmin)
-    menuItem(
-      'Tugas Saya',
-      Icons.task_alt,
-      () {
-        Scaffold.of(context).closeDrawer();
-        Get.toNamed(
-          AppRoutes.tasks,
-          arguments: 'mine',
-        );
-      },
-    ),
+              if (!isAdmin)
+                menuItem('Tugas Saya', Icons.task_alt, () {
+                  Scaffold.of(context).closeDrawer();
+                  Get.toNamed(AppRoutes.tasks, arguments: 'mine');
+                }),
 
-  menuItem(
-    isAdmin ? 'Kelola Anggota' : 'Anggota Kelompok',
-    Icons.groups_outlined,
-    () {
-      Scaffold.of(context).closeDrawer();
-      Get.toNamed(AppRoutes.team);
-    },
-  ),
-],
+              menuItem(
+                isAdmin ? 'Kelola Anggota' : 'Anggota Kelompok',
+                Icons.groups_outlined,
+                () {
+                  Scaffold.of(context).closeDrawer();
+                  Get.toNamed(AppRoutes.team);
+                },
+              ),
+            ],
 
             const Divider(),
 
-            menuItem(
-              'Ganti Kelompok',
-              Icons.swap_horiz,
-              () {
-                Get.back();
-                team.clearTeam();
-                Get.offAllNamed(AppRoutes.selectTeam);
-              },
-            ),
+            menuItem('Ganti Kelompok', Icons.swap_horiz, () {
+              Get.back();
+              team.clearTeam();
+              Get.offAllNamed(AppRoutes.selectTeam);
+            }),
 
             const Divider(),
 
             // Hapus kelompok khusus Admin
             if (isAdmin && hasTeam)
-              menuItem(
-                'Hapus Kelompok',
-                Icons.delete_outline,
-                () {
-                  Get.back();
-                  confirmDelete(team);
-                },
-                color: AppColors.danger,
-              ),
-
-            menuItem(
-              'Keluar Akun',
-              Icons.logout,
-              () {
+              menuItem('Hapus Kelompok', Icons.delete_outline, () {
                 Get.back();
-                confirmLogout(auth, team);
-              },
-              color: AppColors.danger,
-            ),
+                confirmDelete(team);
+              }, color: AppColors.danger),
+
+            menuItem('Keluar Akun', Icons.logout, () {
+              Get.back();
+              confirmLogout(auth, team);
+            }, color: AppColors.danger),
           ],
         ),
       ),
@@ -323,10 +291,7 @@ if (hasTeam) ...[
     final code = team.joinCode.value;
 
     if (code.isEmpty) {
-      Get.snackbar(
-        'Informasi',
-        'Kode undangan belum tersedia',
-      );
+      Get.snackbar('Informasi', 'Kode undangan belum tersedia');
       return;
     }
 
@@ -367,21 +332,13 @@ if (hasTeam) ...[
 
                   IconButton(
                     tooltip: 'Salin Kode',
-                    icon: const Icon(
-                      Icons.copy,
-                      color: AppColors.primary,
-                    ),
+                    icon: const Icon(Icons.copy, color: AppColors.primary),
                     onPressed: () async {
-                      await Clipboard.setData(
-                        ClipboardData(text: code),
-                      );
+                      await Clipboard.setData(ClipboardData(text: code));
 
                       Get.back();
 
-                      Get.snackbar(
-                        'Berhasil',
-                        'Kode undangan disalin',
-                      );
+                      Get.snackbar('Berhasil', 'Kode undangan disalin');
                     },
                   ),
                 ],
@@ -396,75 +353,63 @@ if (hasTeam) ...[
   }
 
   // Konfirmasi pembubaran kelompok
-  
-void confirmDelete(TeamController team) {
-  if (!team.isAdmin ||
-      team.teamId.value.isEmpty ||
-      team.isLoading.value) {
-    return;
+
+  void confirmDelete(TeamController team) {
+    if (!team.isAdmin || team.teamId.value.isEmpty || team.isLoading.value) {
+      return;
+    }
+
+    Get.defaultDialog(
+      title: 'Hapus Kelompok',
+      titleStyle: const TextStyle(
+        color: AppColors.text,
+        fontWeight: FontWeight.bold,
+      ),
+      content: const Padding(
+        padding: EdgeInsets.all(10),
+        child: Column(
+          children: [
+            Icon(
+              Icons.delete_forever_outlined,
+              size: 60,
+              color: AppColors.danger,
+            ),
+            SizedBox(height: 15),
+            Text(
+              'Yakin mau membubarkan kelompok ini?',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 10),
+            Text(
+              'Data kelompok dan keanggotaan akan '
+              'dihapus secara permanen.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.grey, fontSize: 13),
+            ),
+          ],
+        ),
+      ),
+      textCancel: 'Batal',
+      textConfirm: 'Bubarkan',
+      cancelTextColor: AppColors.primary,
+      confirmTextColor: Colors.white,
+      buttonColor: AppColors.danger,
+      barrierDismissible: false,
+      onConfirm: () async {
+        Get.back();
+
+        final success = await team.deleteTeam();
+
+        if (success) {
+          Get.offAllNamed(AppRoutes.selectTeam);
+        }
+      },
+    );
   }
 
-  Get.defaultDialog(
-    title: 'Hapus Kelompok',
-    titleStyle: const TextStyle(
-      color: AppColors.text,
-      fontWeight: FontWeight.bold,
-    ),
-    content: const Padding(
-      padding: EdgeInsets.all(10),
-      child: Column(
-        children: [
-          Icon(
-            Icons.delete_forever_outlined,
-            size: 60,
-            color: AppColors.danger,
-          ),
-          SizedBox(height: 15),
-          Text(
-            'Yakin mau membubarkan kelompok ini?',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          SizedBox(height: 10),
-          Text(
-            'Data kelompok dan keanggotaan akan '
-            'dihapus secara permanen.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: AppColors.grey,
-              fontSize: 13,
-            ),
-          ),
-        ],
-      ),
-    ),
-    textCancel: 'Batal',
-    textConfirm: 'Bubarkan',
-    cancelTextColor: AppColors.primary,
-    confirmTextColor: Colors.white,
-    buttonColor: AppColors.danger,
-    barrierDismissible: false,
-    onConfirm: () async {
-      Get.back();
-
-      final success = await team.deleteTeam();
-
-      if (success) {
-        Get.offAllNamed(AppRoutes.selectTeam);
-      }
-    },
-  );
-}
-
-
   // Konfirmasi Logout
-  void confirmLogout(
-    AuthController auth,
-    TeamController team,
-  ) {
+  void confirmLogout(AuthController auth, TeamController team) {
     Get.defaultDialog(
       title: 'Konfirmasi Logout',
       middleText: 'Yakin ingin keluar akun?',
@@ -484,11 +429,7 @@ void confirmDelete(TeamController team) {
   }
 
   // Kotak ringkasan tugas
-  Widget summaryCard(
-    String title,
-    IconData icon,
-    Color color,
-  ) {
+  Widget summaryCard(String title, IconData icon, Color color, int total) {
     return Card(
       color: Colors.white,
       child: Padding(
@@ -500,19 +441,16 @@ void confirmDelete(TeamController team) {
 
             const SizedBox(height: 5),
 
-            const Text(
-              '0',
-              style: TextStyle(
+            Text(
+              '$total',
+              style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
                 color: AppColors.text,
               ),
             ),
 
-            Text(
-              title,
-              textAlign: TextAlign.center,
-            ),
+            Text(title, textAlign: TextAlign.center),
           ],
         ),
       ),
@@ -531,9 +469,7 @@ void confirmDelete(TeamController team) {
       title: Text(
         title,
         style: TextStyle(
-          color: color == AppColors.danger
-              ? AppColors.danger
-              : AppColors.text,
+          color: color == AppColors.danger ? AppColors.danger : AppColors.text,
         ),
       ),
       onTap: onTap,
@@ -543,9 +479,6 @@ void confirmDelete(TeamController team) {
   void comingSoon(String title) {
     Get.back();
 
-    Get.snackbar(
-      'Informasi',
-      'Fitur $title sedang dikembangkan',
-    );
+    Get.snackbar('Informasi', 'Fitur $title sedang dikembangkan');
   }
 }

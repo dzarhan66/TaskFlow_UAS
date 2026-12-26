@@ -7,10 +7,7 @@ import '../utils/app_colors.dart';
 class ProfileAvatar extends StatelessWidget {
   final double radius;
 
-  const ProfileAvatar({
-    super.key,
-    this.radius = 45,
-  });
+  const ProfileAvatar({super.key, this.radius = 45});
 
   @override
   Widget build(BuildContext context) {
@@ -22,14 +19,9 @@ class ProfileAvatar extends StatelessWidget {
       return CircleAvatar(
         radius: radius,
         backgroundColor: AppColors.secondary,
-        backgroundImage:
-            image != null ? MemoryImage(image) : null,
+        backgroundImage: image != null ? MemoryImage(image) : null,
         child: image == null
-            ? Icon(
-                Icons.person,
-                size: radius * 1.1,
-                color: Colors.white,
-              )
+            ? Icon(Icons.person, size: radius * 1.1, color: Colors.white)
             : null,
       );
     });

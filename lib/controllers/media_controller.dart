@@ -28,8 +28,7 @@ class MediaController extends GetxController {
       if (e.toString().contains('camera_permanently_denied')) {
         Get.defaultDialog(
           title: 'Izin Kamera',
-          middleText:
-              'Izin kamera dinonaktifkan. Aktifkan melalui pengaturan perangkat.',
+          middleText: 'Izin kamera dinonaktifkan. Aktifkan melalui pengaturan perangkat.',
           textCancel: 'Batal',
           textConfirm: 'Pengaturan',
           onConfirm: () async {
@@ -43,10 +42,7 @@ class MediaController extends GetxController {
           'Izinkan akses kamera untuk mengambil foto.',
         );
       } else {
-        Get.snackbar(
-          'Gagal',
-          'Foto tidak dapat dibuka.',
-        );
+        Get.snackbar('Gagal', 'Foto tidak dapat dibuka.');
       }
 
       return null;

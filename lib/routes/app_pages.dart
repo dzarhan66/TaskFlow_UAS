@@ -18,10 +18,7 @@ import 'app_routes.dart';
 
 class AppPages {
   static final pages = [
-    GetPage(
-      name: AppRoutes.splash,
-      page: () => const SplashPage(),
-    ),
+    GetPage(name: AppRoutes.splash, page: () => const SplashPage()),
 
     GetPage(
       name: AppRoutes.login,

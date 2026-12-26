@@ -1,17 +1,14 @@
 import 'package:flutter/material.dart';
 
 class Responsive {
-  static double width(BuildContext context) =>
-      MediaQuery.sizeOf(context).width;
+  static double width(BuildContext context) => MediaQuery.sizeOf(context).width;
 
-  static bool isMobile(BuildContext context) =>
-      width(context) < 600;
+  static bool isMobile(BuildContext context) => width(context) < 600;
 
   static bool isTablet(BuildContext context) =>
       width(context) >= 600 && width(context) < 1024;
 
-  static bool isDesktop(BuildContext context) =>
-      width(context) >= 1024;
+  static bool isDesktop(BuildContext context) => width(context) >= 1024;
 
   static double padding(BuildContext context) {
     if (isDesktop(context)) return 32;

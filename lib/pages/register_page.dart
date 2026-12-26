@@ -31,8 +31,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
   // Proses pendaftaran
   Future<void> register() async {
-    if (auth.isLoading.value ||
-        !formKey.currentState!.validate()) {
+    if (auth.isLoading.value || !formKey.currentState!.validate()) {
       return;
     }
 
@@ -76,7 +75,7 @@ class _RegisterPageState extends State<RegisterPage> {
         onKeyEvent: (node, event) {
           if (event is KeyDownEvent &&
               (event.logicalKey == LogicalKeyboardKey.enter ||
-               event.logicalKey == LogicalKeyboardKey.numpadEnter)) {
+                  event.logicalKey == LogicalKeyboardKey.numpadEnter)) {
             submit();
             return KeyEventResult.handled;
           }
@@ -99,9 +98,9 @@ class _RegisterPageState extends State<RegisterPage> {
             suffixIcon: toggle
                 ? IconButton(
                     onPressed: () => hide.toggle(),
-                    icon: Icon(secret
-                        ? Icons.visibility_off
-                        : Icons.visibility),
+                    icon: Icon(
+                      secret ? Icons.visibility_off : Icons.visibility,
+                    ),
                   )
                 : null,
           ),
@@ -146,70 +145,83 @@ class _RegisterPageState extends State<RegisterPage> {
 
                     // Nama lengkap
                     field(
-                      'Nama Lengkap', Icons.person_outline,
-                      name, nameFocus,
-                      (v) => (v ?? '').trim().isEmpty
-                          ? 'Nama wajib diisi' : null,
+                      'Nama Lengkap',
+                      Icons.person_outline,
+                      name,
+                      nameFocus,
+                      (v) =>
+                          (v ?? '').trim().isEmpty ? 'Nama wajib diisi' : null,
                       next: emailFocus,
                     ),
 
                     // Email
                     field(
-                      'Email', Icons.email_outlined,
-                      email, emailFocus,
+                      'Email',
+                      Icons.email_outlined,
+                      email,
+                      emailFocus,
                       (v) => !GetUtils.isEmail(v?.trim() ?? '')
-                          ? 'Email tidak valid' : null,
+                          ? 'Email tidak valid'
+                          : null,
                       next: passwordFocus,
                       keyboard: TextInputType.emailAddress,
                     ),
 
                     // Password
-                    Obx(() => field(
-                      'Password', Icons.lock_outline,
-                      password, passwordFocus,
-                      (v) => (v ?? '').length < 6
-                          ? 'Minimal 6 karakter' : null,
-                      next: confirmFocus,
-                      secret: hide.value,
-                      toggle: true,
-                    )),
+                    Obx(
+                      () => field(
+                        'Password',
+                        Icons.lock_outline,
+                        password,
+                        passwordFocus,
+                        (v) =>
+                            (v ?? '').length < 6 ? 'Minimal 6 karakter' : null,
+                        next: confirmFocus,
+                        secret: hide.value,
+                        toggle: true,
+                      ),
+                    ),
 
                     // Konfirmasi password
-                    Obx(() => field(
-                      'Konfirmasi Password', Icons.lock_outline,
-                      confirm, confirmFocus,
-                      (v) => v != password.text
-                          ? 'Password tidak sama' : null,
-                      secret: hide.value,
-                    )),
+                    Obx(
+                      () => field(
+                        'Konfirmasi Password',
+                        Icons.lock_outline,
+                        confirm,
+                        confirmFocus,
+                        (v) =>
+                            v != password.text ? 'Password tidak sama' : null,
+                        secret: hide.value,
+                      ),
+                    ),
 
                     // Tombol daftar
-                    Obx(() => SizedBox(
-                      width: double.infinity,
-                      height: 50,
-                      child: ElevatedButton(
-                        onPressed: auth.isLoading.value
-                            ? null : register,
-                        child: auth.isLoading.value
-                            ? const SizedBox(
-                                width: 24,
-                                height: 24,
-                                child: CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Text('Daftar'),
+                    Obx(
+                      () => SizedBox(
+                        width: double.infinity,
+                        height: 50,
+                        child: ElevatedButton(
+                          onPressed: auth.isLoading.value ? null : register,
+                          child: auth.isLoading.value
+                              ? const SizedBox(
+                                  width: 24,
+                                  height: 24,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Text('Daftar'),
+                        ),
                       ),
-                    )),
+                    ),
 
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const Text('Sudah punya akun?'),
                         TextButton(
-                          onPressed: () =>
-                              Get.offAllNamed(AppRoutes.login),
+                          onPressed: () => Get.offAllNamed(AppRoutes.login),
                           child: const Text('Masuk'),
                         ),
                       ],
@@ -230,9 +242,7 @@ class _RegisterPageState extends State<RegisterPage> {
       c.dispose();
     }
 
-    for (final f in [
-      nameFocus, emailFocus, passwordFocus, confirmFocus
-    ]) {
+    for (final f in [nameFocus, emailFocus, passwordFocus, confirmFocus]) {
       f.dispose();
     }
 

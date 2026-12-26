@@ -20,18 +20,13 @@ class _SplashPageState extends State<SplashPage> {
   }
 
   Future<void> checkSession() async {
-    final user =
-        await FirebaseAuth.instance.authStateChanges().first;
+    final user = await FirebaseAuth.instance.authStateChanges().first;
 
     await Future.delayed(const Duration(seconds: 2));
 
     if (!mounted) return;
 
-    Get.offAllNamed(
-      user == null
-          ? AppRoutes.login
-          : AppRoutes.selectTeam,
-    );
+    Get.offAllNamed(user == null ? AppRoutes.login : AppRoutes.selectTeam);
   }
 
   @override
@@ -63,15 +58,10 @@ class _SplashPageState extends State<SplashPage> {
             const SizedBox(height: 8),
             const Text(
               'Manajemen Tugas Kelompok',
-              style: TextStyle(
-                fontSize: 16,
-                color: AppColors.grey,
-              ),
+              style: TextStyle(fontSize: 16, color: AppColors.grey),
             ),
             const SizedBox(height: 35),
-            const CircularProgressIndicator(
-              color: AppColors.primary,
-            ),
+            const CircularProgressIndicator(color: AppColors.primary),
           ],
         ),
       ),

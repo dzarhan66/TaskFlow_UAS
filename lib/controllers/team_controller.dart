@@ -1,4 +1,3 @@
-
 import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -48,10 +47,7 @@ class TeamController extends GetxController {
   }
 
   // Membuat kelompok
-  Future<bool> createTeam(
-    String name,
-    String description,
-  ) async {
+  Future<bool> createTeam(String name, String description) async {
     if (isLoading.value) return false;
 
     try {
@@ -62,18 +58,12 @@ class TeamController extends GetxController {
         description: description,
       );
 
-      teamId.value = await _service.getTeamId(
-        joinCode.value,
-      );
+      teamId.value = await _service.getTeamId(joinCode.value);
 
       teamName.value = name.trim();
-      role.value =
-          await _service.getRole(teamId.value) ?? '';
+      role.value = await _service.getRole(teamId.value) ?? '';
 
-      Get.snackbar(
-        'Berhasil',
-        'Kelompok berhasil dibuat',
-      );
+      Get.snackbar('Berhasil', 'Kelompok berhasil dibuat');
 
       return isAdmin;
     } catch (e) {
@@ -94,15 +84,11 @@ class TeamController extends GetxController {
       teamId.value = await _service.joinTeam(code);
       joinCode.value = code.trim();
 
-      role.value =
-          await _service.getRole(teamId.value) ?? '';
+      role.value = await _service.getRole(teamId.value) ?? '';
 
       teamName.value = '';
 
-      Get.snackbar(
-        'Berhasil',
-        'Berhasil masuk kelompok',
-      );
+      Get.snackbar('Berhasil', 'Berhasil masuk kelompok');
 
       return isAdmin || isUser;
     } catch (e) {
@@ -114,9 +100,7 @@ class TeamController extends GetxController {
   }
 
   // Memilih kelompok
-  Future<bool> selectTeam(
-    Map<String, dynamic> team,
-  ) async {
+  Future<bool> selectTeam(Map<String, dynamic> team) async {
     if (isLoading.value) return false;
 
     try {
@@ -125,8 +109,7 @@ class TeamController extends GetxController {
       final id = team['teamId'].toString();
       final currentRole = await _service.getRole(id);
 
-      if (currentRole != 'admin' &&
-          currentRole != 'user') {
+      if (currentRole != 'admin' && currentRole != 'user') {
         throw Exception('Keanggotaan tidak tersedia');
       }
 
@@ -169,17 +152,11 @@ class TeamController extends GetxController {
 
       clearTeam();
 
-      Get.snackbar(
-        'Berhasil',
-        'Kelompok berhasil dibubarkan',
-      );
+      Get.snackbar('Berhasil', 'Kelompok berhasil dibubarkan');
 
       return true;
     } catch (e) {
-      Get.snackbar(
-        'Gagal',
-        'Gagal membubarkan kelompok: $e',
-      );
+      Get.snackbar('Gagal', 'Gagal membubarkan kelompok: $e');
       return false;
     } finally {
       isLoading.value = false;
@@ -208,10 +185,7 @@ class TeamController extends GetxController {
 
       await _service.removeMember(teamId.value, uid);
 
-      Get.snackbar(
-        'Berhasil',
-        'Anggota berhasil dikeluarkan',
-      );
+      Get.snackbar('Berhasil', 'Anggota berhasil dikeluarkan');
 
       return true;
     } catch (e) {

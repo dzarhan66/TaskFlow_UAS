@@ -9,8 +9,7 @@ class JoinTeamPage extends StatefulWidget {
   const JoinTeamPage({super.key});
 
   @override
-  State<JoinTeamPage> createState() =>
-      _JoinTeamPageState();
+  State<JoinTeamPage> createState() => _JoinTeamPageState();
 }
 
 class _JoinTeamPageState extends State<JoinTeamPage> {
@@ -24,9 +23,7 @@ class _JoinTeamPageState extends State<JoinTeamPage> {
 
     FocusScope.of(context).unfocus();
 
-    final success = await team.joinTeam(
-      code.text.trim(),
-    );
+    final success = await team.joinTeam(code.text.trim());
 
     if (success && mounted) {
       Get.offAllNamed(AppRoutes.dashboard);
@@ -42,20 +39,14 @@ class _JoinTeamPageState extends State<JoinTeamPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Gabung Kelompok'),
-      ),
+      appBar: AppBar(title: const Text('Gabung Kelompok')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Form(
           key: formKey,
           child: Column(
             children: [
-              const Icon(
-                Icons.group_add,
-                size: 80,
-                color: AppColors.primary,
-              ),
+              const Icon(Icons.group_add, size: 80, color: AppColors.primary),
               const SizedBox(height: 15),
               const Text(
                 'Gabung Kelompok',
@@ -80,25 +71,22 @@ class _JoinTeamPageState extends State<JoinTeamPage> {
                   labelText: 'Kode Kelompok',
                   prefixIcon: Icon(Icons.key),
                 ),
-                validator: (value) =>
-                    value == null || value.trim().isEmpty
-                        ? 'Kode kelompok wajib diisi'
-                        : null,
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Kode kelompok wajib diisi'
+                    : null,
               ),
               const SizedBox(height: 25),
-              Obx(() => SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: team.isLoading.value
-                          ? null
-                          : joinTeam,
-                      child: Text(
-                        team.isLoading.value
-                            ? 'Memproses...'
-                            : 'Gabung Kelompok',
-                      ),
+              Obx(
+                () => SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: team.isLoading.value ? null : joinTeam,
+                    child: Text(
+                      team.isLoading.value ? 'Memproses...' : 'Gabung Kelompok',
                     ),
-                  )),
+                  ),
+                ),
+              ),
             ],
           ),
         ),

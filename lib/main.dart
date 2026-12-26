@@ -15,13 +15,12 @@ import 'controllers/task_controller.dart';
 
 import 'routes/app_pages.dart';
 import 'routes/app_routes.dart';
+import 'controllers/task_evidence_controller.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   await FirebaseAuth.instance.authStateChanges().first;
 

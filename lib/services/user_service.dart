@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -24,10 +23,10 @@ class UserService {
       email: user.email ?? '',
     );
 
-    await _db.collection('users').doc(user.uid).set(
-      data.toMap(),
-      SetOptions(merge: true),
-    );
+    await _db
+        .collection('users')
+        .doc(user.uid)
+        .set(data.toMap(), SetOptions(merge: true));
   }
 
   // Menyimpan foto profil
@@ -48,17 +47,15 @@ class UserService {
 
   // Memantau foto profil
   Stream<Uint8List?> watchPhoto(String uid) {
-    return _db.collection('users').doc(uid).snapshots().map(
-      (doc) {
-        final data = doc.data()?['photoBase64'];
+    return _db.collection('users').doc(uid).snapshots().map((doc) {
+      final data = doc.data()?['photoBase64'];
 
-        if (data is! String || data.isEmpty) {
-          return null;
-        }
+      if (data is! String || data.isEmpty) {
+        return null;
+      }
 
-        return base64Decode(data);
-      },
-    );
+      return base64Decode(data);
+    });
   }
 
   // Menghapus foto profil

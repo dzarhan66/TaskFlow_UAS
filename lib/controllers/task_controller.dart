@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../models/task_model.dart';
 import '../services/task_service.dart';
 import 'team_controller.dart';
+
 import 'package:flutter/foundation.dart';
 
 class TaskController extends GetxController {
@@ -86,15 +87,13 @@ class TaskController extends GetxController {
 
       Get.snackbar('Berhasil', 'Tugas berhasil ditambahkan');
       return true;
-    
     } catch (e, stackTrace) {
-  debugPrint('ERROR SIMPAN TUGAS: $e');
-  debugPrintStack(stackTrace: stackTrace);
+      debugPrint('ERROR SIMPAN TUGAS: $e');
+      debugPrintStack(stackTrace: stackTrace);
 
-  Get.snackbar('Gagal', e.toString());
-  return false;
-}
-    finally {
+      Get.snackbar('Gagal', e.toString());
+      return false;
+    } finally {
       isLoading.value = false;
     }
   }

@@ -51,9 +51,7 @@ class _SelectTeamPageState extends State<SelectTeamPage> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: EdgeInsets.all(
-              Responsive.padding(context),
-            ),
+            padding: EdgeInsets.all(Responsive.padding(context)),
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 maxWidth: Responsive.formWidth(context),
@@ -61,9 +59,7 @@ class _SelectTeamPageState extends State<SelectTeamPage> {
               child: Obx(() {
                 final total = team.myTeams.length;
                 final hasMore = total > 5;
-                final visible = showAll || !hasMore
-                    ? total
-                    : 5;
+                final visible = showAll || !hasMore ? total : 5;
 
                 return Column(
                   mainAxisSize: MainAxisSize.min,
@@ -125,24 +121,21 @@ class _SelectTeamPageState extends State<SelectTeamPage> {
                         padding: EdgeInsets.all(20),
                         child: Text(
                           'Belum memiliki kelompok',
-                          style: TextStyle(
-                            color: AppColors.grey,
-                          ),
+                          style: TextStyle(color: AppColors.grey),
                         ),
                       )
                     else
                       GridView.builder(
                         shrinkWrap: true,
-                        physics:
-                            const NeverScrollableScrollPhysics(),
+                        physics: const NeverScrollableScrollPhysics(),
                         itemCount: visible + (hasMore ? 1 : 0),
                         gridDelegate:
                             const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                          childAspectRatio: 0.95,
-                        ),
+                              crossAxisCount: 3,
+                              crossAxisSpacing: 12,
+                              mainAxisSpacing: 12,
+                              childAspectRatio: 0.95,
+                            ),
                         itemBuilder: (context, index) {
                           if (index == visible) {
                             return moreCard(total);
@@ -160,8 +153,7 @@ class _SelectTeamPageState extends State<SelectTeamPage> {
                       child: ElevatedButton.icon(
                         icon: const Icon(Icons.group_add),
                         label: const Text('Buat Kelompok'),
-                        onPressed: () =>
-                            Get.toNamed(AppRoutes.createTeam),
+                        onPressed: () => Get.toNamed(AppRoutes.createTeam),
                       ),
                     ),
 
@@ -173,8 +165,7 @@ class _SelectTeamPageState extends State<SelectTeamPage> {
                       child: OutlinedButton.icon(
                         icon: const Icon(Icons.person_add),
                         label: const Text('Gabung Kelompok'),
-                        onPressed: () =>
-                            Get.toNamed(AppRoutes.joinTeam),
+                        onPressed: () => Get.toNamed(AppRoutes.joinTeam),
                       ),
                     ),
 
@@ -215,9 +206,7 @@ class _SelectTeamPageState extends State<SelectTeamPage> {
       elevation: 1,
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: InkWell(
         onTap: () async {
           if (team.isLoading.value) return;
@@ -264,10 +253,7 @@ class _SelectTeamPageState extends State<SelectTeamPage> {
 
               Text(
                 item['role'] == 'admin' ? 'Admin' : 'User',
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.grey,
-                ),
+                style: const TextStyle(fontSize: 11, color: AppColors.grey),
               ),
             ],
           ),
@@ -298,10 +284,7 @@ class _SelectTeamPageState extends State<SelectTeamPage> {
             ),
             Text(
               showAll ? 'Ringkas' : 'Lainnya (${total - 5})',
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.text,
-              ),
+              style: const TextStyle(fontSize: 12, color: AppColors.text),
             ),
           ],
         ),

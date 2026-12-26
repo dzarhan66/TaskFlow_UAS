@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+
 import 'secure_storage_service.dart';
 
 class AuthService {
@@ -9,8 +10,7 @@ class AuthService {
   User? get currentUser => _auth.currentUser;
 
   // Memantau perubahan pengguna dan token
-  Stream<User?> get authStateChanges =>
-      _auth.idTokenChanges();
+  Stream<User?> get authStateChanges => _auth.idTokenChanges();
 
   // Menyimpan atau menghapus token
   Future<void> syncToken(User? user) async {
@@ -34,8 +34,7 @@ class AuthService {
     required String email,
     required String password,
   }) async {
-    final credential =
-        await _auth.createUserWithEmailAndPassword(
+    final credential = await _auth.createUserWithEmailAndPassword(
       email: email.trim(),
       password: password,
     );
@@ -52,8 +51,7 @@ class AuthService {
     required String email,
     required String password,
   }) async {
-    final credential =
-        await _auth.signInWithEmailAndPassword(
+    final credential = await _auth.signInWithEmailAndPassword(
       email: email.trim(),
       password: password,
     );
@@ -76,8 +74,6 @@ class AuthService {
 
   // Reset password
   Future<void> resetPassword(String email) async {
-    await _auth.sendPasswordResetEmail(
-      email: email.trim(),
-    );
+    await _auth.sendPasswordResetEmail(email: email.trim());
   }
 }

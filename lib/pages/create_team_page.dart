@@ -9,8 +9,7 @@ class CreateTeamPage extends StatefulWidget {
   const CreateTeamPage({super.key});
 
   @override
-  State<CreateTeamPage> createState() =>
-      _CreateTeamPageState();
+  State<CreateTeamPage> createState() => _CreateTeamPageState();
 }
 
 class _CreateTeamPageState extends State<CreateTeamPage> {
@@ -46,9 +45,7 @@ class _CreateTeamPageState extends State<CreateTeamPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Buat Kelompok'),
-      ),
+      appBar: AppBar(title: const Text('Buat Kelompok')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Form(
@@ -82,10 +79,9 @@ class _CreateTeamPageState extends State<CreateTeamPage> {
                   labelText: 'Nama Kelompok',
                   prefixIcon: Icon(Icons.groups),
                 ),
-                validator: (value) =>
-                    value == null || value.trim().isEmpty
-                        ? 'Nama kelompok wajib diisi'
-                        : null,
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Nama kelompok wajib diisi'
+                    : null,
               ),
               const SizedBox(height: 15),
               TextFormField(
@@ -97,19 +93,17 @@ class _CreateTeamPageState extends State<CreateTeamPage> {
                 ),
               ),
               const SizedBox(height: 25),
-              Obx(() => SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: team.isLoading.value
-                          ? null
-                          : createTeam,
-                      child: Text(
-                        team.isLoading.value
-                            ? 'Memproses...'
-                            : 'Buat Kelompok',
-                      ),
+              Obx(
+                () => SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: team.isLoading.value ? null : createTeam,
+                    child: Text(
+                      team.isLoading.value ? 'Memproses...' : 'Buat Kelompok',
                     ),
-                  )),
+                  ),
+                ),
+              ),
             ],
           ),
         ),

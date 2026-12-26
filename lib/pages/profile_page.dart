@@ -27,9 +27,7 @@ class ProfilePage extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               decoration: const BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(24),
-                ),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -102,9 +100,7 @@ class ProfilePage extends StatelessWidget {
     final profile = Get.find<ProfileController>();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Profil Saya'),
-      ),
+      appBar: AppBar(title: const Text('Profil Saya')),
 
       body: Obx(() {
         final user = auth.firebaseUser.value;
@@ -116,9 +112,7 @@ class ProfilePage extends StatelessWidget {
             ),
 
             child: ListView(
-              padding: EdgeInsets.all(
-                Responsive.padding(context),
-              ),
+              padding: EdgeInsets.all(Responsive.padding(context)),
 
               children: [
                 Center(
@@ -139,10 +133,9 @@ class ProfilePage extends StatelessWidget {
                               color: Colors.white,
                               size: 19,
                             ),
-                            onPressed:
-                                profile.media.isLoading.value
-                                    ? null
-                                    : showPhotoOptions,
+                            onPressed: profile.media.isLoading.value
+                                ? null
+                                : showPhotoOptions,
                           ),
                         ),
                       ),
@@ -158,9 +151,7 @@ class ProfilePage extends StatelessWidget {
                 ),
 
                 if (profile.media.isLoading.value)
-                  const Center(
-                    child: CircularProgressIndicator(),
-                  ),
+                  const Center(child: CircularProgressIndicator()),
 
                 const SizedBox(height: 8),
 
@@ -174,10 +165,7 @@ class ProfilePage extends StatelessWidget {
                   ),
                 ),
 
-                const Text(
-                  'Akun TaskFlow',
-                  textAlign: TextAlign.center,
-                ),
+                const Text('Akun TaskFlow', textAlign: TextAlign.center),
 
                 const SizedBox(height: 24),
 
@@ -193,11 +181,7 @@ class ProfilePage extends StatelessWidget {
 
                       const Divider(),
 
-                      info(
-                        Icons.email_outlined,
-                        'Email',
-                        user?.email ?? '-',
-                      ),
+                      info(Icons.email_outlined, 'Email', user?.email ?? '-'),
 
                       const Divider(),
 
@@ -207,8 +191,8 @@ class ProfilePage extends StatelessWidget {
                         team.isAdmin
                             ? 'Admin - Ketua'
                             : team.isUser
-                                ? 'User - Anggota'
-                                : 'Belum memilih kelompok',
+                            ? 'User - Anggota'
+                            : 'Belum memilih kelompok',
                       ),
                     ],
                   ),
@@ -252,16 +236,9 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  Widget info(
-    IconData icon,
-    String title,
-    String value,
-  ) {
+  Widget info(IconData icon, String title, String value) {
     return ListTile(
-      leading: Icon(
-        icon,
-        color: AppColors.primary,
-      ),
+      leading: Icon(icon, color: AppColors.primary),
       title: Text(title),
       subtitle: Text(value),
     );

@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -25,9 +24,7 @@ class ProfileController extends GetxController {
   void onInit() {
     super.onInit();
 
-    _subscription = FirebaseAuth.instance
-        .authStateChanges()
-        .listen((user) {
+    _subscription = FirebaseAuth.instance.authStateChanges().listen((user) {
       loadPhoto(user?.uid);
     });
   }
@@ -41,20 +38,20 @@ class ProfileController extends GetxController {
 
     if (uid == null) return;
 
-    _photoSubscription = _service.watchPhoto(uid).listen(
-      (data) {
-        if (_uid == uid &&
-            FirebaseAuth.instance.currentUser?.uid == uid) {
-          photo.value = data;
-        }
-      },
-      onError: (Object error) {
-        if (_uid == uid &&
-            FirebaseAuth.instance.currentUser?.uid == uid) {
-          Get.snackbar('Gagal', 'Foto profil gagal dimuat');
-        }
-      },
-    );
+    _photoSubscription = _service
+        .watchPhoto(uid)
+        .listen(
+          (data) {
+            if (_uid == uid && FirebaseAuth.instance.currentUser?.uid == uid) {
+              photo.value = data;
+            }
+          },
+          onError: (Object error) {
+            if (_uid == uid && FirebaseAuth.instance.currentUser?.uid == uid) {
+              Get.snackbar('Gagal', 'Foto profil gagal dimuat');
+            }
+          },
+        );
   }
 
   // Mengubah foto profil
@@ -68,16 +65,12 @@ class ProfileController extends GetxController {
 
       final result = await media.pickPhoto(source);
 
-      if (result == null ||
-          FirebaseAuth.instance.currentUser?.uid != uid) {
+      if (result == null || FirebaseAuth.instance.currentUser?.uid != uid) {
         return;
       }
 
       if (result.lengthInBytes > 500 * 1024) {
-        Get.snackbar(
-          'Gagal',
-          'Ukuran foto maksimal 500 KB',
-        );
+        Get.snackbar('Gagal', 'Ukuran foto maksimal 500 KB');
         return;
       }
 
@@ -86,10 +79,7 @@ class ProfileController extends GetxController {
       if (FirebaseAuth.instance.currentUser?.uid == uid) {
         photo.value = result;
 
-        Get.snackbar(
-          'Berhasil',
-          'Foto profil berhasil disimpan',
-        );
+        Get.snackbar('Berhasil', 'Foto profil berhasil disimpan');
       }
     } catch (e) {
       if (FirebaseAuth.instance.currentUser?.uid == uid) {
@@ -114,10 +104,7 @@ class ProfileController extends GetxController {
       if (FirebaseAuth.instance.currentUser?.uid == uid) {
         photo.value = null;
 
-        Get.snackbar(
-          'Berhasil',
-          'Foto profil berhasil dihapus',
-        );
+        Get.snackbar('Berhasil', 'Foto profil berhasil dihapus');
       }
     } catch (e) {
       if (FirebaseAuth.instance.currentUser?.uid == uid) {

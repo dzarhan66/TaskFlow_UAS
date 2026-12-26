@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -20,16 +21,20 @@ class AuthController extends GetxController {
 
     firebaseUser.value = _authService.currentUser;
 
-    _authSubscription =
-        _authService.authStateChanges.asyncMap((user) async {
-      await _authService.syncToken(user);
-      return user;
-    }).listen((user) {
-      firebaseUser.value = user;
-    }, onError: (Object error) {
-      firebaseUser.value = _authService.currentUser;
-      Get.snackbar('Gagal', 'Sinkronisasi token gagal');
-    });
+    _authSubscription = _authService.authStateChanges
+        .asyncMap((user) async {
+          await _authService.syncToken(user);
+          return user;
+        })
+        .listen(
+          (user) {
+            firebaseUser.value = user;
+          },
+          onError: (Object error) {
+            firebaseUser.value = _authService.currentUser;
+            Get.snackbar('Gagal', 'Sinkronisasi token gagal');
+          },
+        );
   }
 
   // Register
@@ -41,18 +46,11 @@ class AuthController extends GetxController {
     try {
       isLoading.value = true;
 
-      await _authService.register(
-        name: name,
-        email: email,
-        password: password,
-      );
+      await _authService.register(name: name, email: email, password: password);
 
       firebaseUser.value = _authService.currentUser;
 
-      Get.snackbar(
-        'Berhasil',
-        'Pendaftaran akun berhasil',
-      );
+      Get.snackbar('Berhasil', 'Pendaftaran akun berhasil');
 
       return true;
     } on FirebaseAuthException catch (e) {
@@ -67,24 +65,15 @@ class AuthController extends GetxController {
   }
 
   // Login
-  Future<bool> login({
-    required String email,
-    required String password,
-  }) async {
+  Future<bool> login({required String email, required String password}) async {
     try {
       isLoading.value = true;
 
-      await _authService.login(
-        email: email,
-        password: password,
-      );
+      await _authService.login(email: email, password: password);
 
       firebaseUser.value = _authService.currentUser;
 
-      Get.snackbar(
-        'Berhasil',
-        'Login berhasil',
-      );
+      Get.snackbar('Berhasil', 'Login berhasil');
 
       return true;
     } on FirebaseAuthException catch (e) {
@@ -105,10 +94,7 @@ class AuthController extends GetxController {
 
       firebaseUser.value = null;
 
-      Get.snackbar(
-        'Berhasil',
-        'Anda telah keluar',
-      );
+      Get.snackbar('Berhasil', 'Anda telah keluar');
 
       return true;
     } on FirebaseAuthException catch (e) {

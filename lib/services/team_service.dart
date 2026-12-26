@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -54,14 +53,9 @@ class TeamService {
 
     batch.set(teamRef, team.toMap());
 
-    batch.set(
-      teamRef.collection('members').doc(user.uid),
-      member.toMap(),
-    );
+    batch.set(teamRef.collection('members').doc(user.uid), member.toMap());
 
-    batch.set(inviteRef, {
-      'teamId': teamRef.id,
-    });
+    batch.set(inviteRef, {'teamId': teamRef.id});
 
     await batch.commit();
 
@@ -79,10 +73,7 @@ class TeamService {
 
     await UserService().saveUser();
 
-    final invite = await _db
-        .collection('team_invites')
-        .doc(cleanCode)
-        .get();
+    final invite = await _db.collection('team_invites').doc(cleanCode).get();
 
     if (!invite.exists) {
       throw Exception('Kode kelompok tidak ditemukan');
@@ -108,10 +99,7 @@ class TeamService {
         joinedAt: DateTime.now(),
       );
 
-      transaction.set(memberRef, {
-        ...member.toMap(),
-        'joinCode': cleanCode,
-      });
+      transaction.set(memberRef, {...member.toMap(), 'joinCode': cleanCode});
     });
 
     return teamId;
@@ -119,10 +107,7 @@ class TeamService {
 
   // Mengambil ID kelompok
   Future<String> getTeamId(String code) async {
-    final doc = await _db
-        .collection('team_invites')
-        .doc(code.trim())
-        .get();
+    final doc = await _db.collection('team_invites').doc(code.trim()).get();
 
     if (!doc.exists) {
       throw Exception('Kelompok tidak ditemukan');
@@ -180,11 +165,7 @@ class TeamService {
       });
     }
 
-    teams.sort(
-      (a, b) => a['name'].toString().compareTo(
-        b['name'].toString(),
-      ),
-    );
+    teams.sort((a, b) => a['name'].toString().compareTo(b['name'].toString()));
 
     return teams;
   }
@@ -198,9 +179,7 @@ class TeamService {
     }
 
     final teamRef = _db.collection('teams').doc(teamId);
-    final teamDoc = await teamRef.get(
-      const GetOptions(source: Source.server),
-    );
+    final teamDoc = await teamRef.get(const GetOptions(source: Source.server));
 
     if (!teamDoc.exists) {
       throw Exception('Kelompok tidak ditemukan');
@@ -208,14 +187,13 @@ class TeamService {
 
     final data = teamDoc.data()!;
 
-    if (data['leaderId'] != user.uid ||
-        !await isAdmin(teamId)) {
+    if (data['leaderId'] != user.uid || !await isAdmin(teamId)) {
       throw Exception('Hanya ketua yang dapat membubarkan kelompok');
     }
 
-    final members = await teamRef.collection('members').get(
-      const GetOptions(source: Source.server),
-    );
+    final members = await teamRef
+        .collection('members')
+        .get(const GetOptions(source: Source.server));
 
     if (members.docs.length > 498) {
       throw Exception('Jumlah anggota melebihi batas penghapusan batch');
@@ -228,15 +206,12 @@ class TeamService {
       batch.delete(member.reference);
     }
 
-    batch.delete(
-      _db.collection('team_invites').doc(code),
-    );
+    batch.delete(_db.collection('team_invites').doc(code));
 
     batch.delete(teamRef);
 
     await batch.commit();
   }
-
 
   // Memantau daftar anggota secara real-time
   Stream<List<MemberModel>> watchMembers(String teamId) {
@@ -246,20 +221,20 @@ class TeamService {
         .collection('members')
         .snapshots()
         .map((snapshot) {
-      final members = snapshot.docs
-          .map((doc) => MemberModel.fromMap(doc.data()))
-          .toList();
+          final members = snapshot.docs
+              .map((doc) => MemberModel.fromMap(doc.data()))
+              .toList();
 
-      members.sort((a, b) {
-        if (a.isAdmin != b.isAdmin) {
-          return a.isAdmin ? -1 : 1;
-        }
+          members.sort((a, b) {
+            if (a.isAdmin != b.isAdmin) {
+              return a.isAdmin ? -1 : 1;
+            }
 
-        return a.name.compareTo(b.name);
-      });
+            return a.name.compareTo(b.name);
+          });
 
-      return members;
-    });
+          return members;
+        });
   }
 
   // Mengeluarkan anggota kelompok
